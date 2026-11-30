@@ -1,0 +1,14 @@
+.git
+.env
+**/.env*
+**/.certs
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+.idea
+**/target
+services/build
+node_modules
+docs
+postman

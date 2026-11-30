@@ -3,7 +3,12 @@
 Contrato entre o aplicativo TáNaLista e a API Java/Quarkus. Na Sprint 1 estão
 implementados somente os recursos **Lista e Item** abaixo. OpenAPI é gerado do
 código em `/q/openapi`; Swagger UI em `/q/swagger-ui/`, inclusive no JAR empacotado.
-Usuários, acessos, compras e código de barras permanecem planejamento futuro.
+Usuários, acessos e compras permanecem planejamento futuro.
+
+Atualização da Sprint 2: a consulta `GET /api/v1/codigos-barras/{codigo}` passa
+a usar o contrato gRPC v1. É somente leitura, protegida pelo mesmo modo de
+identidade do CRUD (Bearer ou demonstração privada), e não cria Item. A implementação do
+CRUD permanece independente do Go.
 
 ## Recorte implementado na Sprint 1
 
@@ -20,8 +25,9 @@ Usuários, acessos, compras e código de barras permanecem planejamento futuro.
 | PATCH | `/listas/{listaId}/itens/{itemId}` | 200, item alterado |
 | DELETE | `/listas/{listaId}/itens/{itemId}` | 204, sem corpo |
 
-- Identidade fixa configurada no servidor, sem receber dono por parâmetro ou
-  cabeçalho. `DEV_IDENTITY_ENABLED` precisa estar habilitado; caso contrário, 503.
+- No modo privado legado, identidade fixa configurada no servidor, sem receber
+  dono por parâmetro ou cabeçalho. Com auth desligada, `DEV_IDENTITY_ENABLED`
+  precisa estar habilitado; caso contrário, 503.
   Isto **não é autenticação**. Listas de outro dono e seus itens retornam 404.
 - `page=0`, `size=20`, máximo 100; offset máximo 2147483647; paginação no SQL.
   Resposta: `items`, `page`, `size`, `total`. Página além do fim retorna `items: []`.
@@ -150,12 +156,34 @@ e envia a criação do Item ao Quarkus pela operação de lista correspondente.
 O Quarkus chama o `barcode-lookup-service` por gRPC usando uma operação unária:
 
 ```text
-LookupProduct(BarcodeRequest) returns (ProductMetadata)
+BarcodeService.LookupProduct(LookupProductRequest) returns (LookupProductResponse)
 ```
 
-`BarcodeRequest` contém o código EAN/UPC. `ProductMetadata` contém código, nome, marca,
-categoria, unidade e fonte. A chamada sempre possui deadline. O Go diferencia código
+`LookupProductRequest` contém o código EAN-8, UPC-A ou EAN-13 como string.
+`LookupProductResponse` contém código, nome e fonte; marca, categoria e unidade
+são opcionais com presença explícita. A chamada sempre possui deadline. O Go diferencia código
 inválido, produto não encontrado, indisponibilidade do provedor e deadline excedido.
+
+O [contrato Protobuf v1 e sua semântica](../protos/README.md) são a fonte do
+contrato interno. Os nomes anteriores `BarcodeRequest`/`ProductMetadata` eram
+ilustrativos; os nomes concretos seguem Buf STANDARD. Stubs já são gerados,
+e o endpoint usa uma porta de domínio implementada pelo adaptador gRPC.
+
+### Consulta REST da Sprint 2
+
+- 200: `codigo`, `nome`, `fonte`; `marca`, `categoria` e `unidade` opcionais
+  desconhecidos retornam nulos. Não há ID de Item, catálogo nem escrita.
+- 422: formato/checksum inválido; 404: produto sem metadados utilizáveis.
+- 503: Go/provedor indisponível, cancelamento remoto ou identidade local
+  desabilitada; 504: prazo excedido; 500: falha inesperada sem detalhes externos.
+- Cada RPC usa deadline configurável (padrão 2500 ms; limites 1 a 10000 ms).
+  Não há fallback de sucesso inventado nem retry da aplicação.
+- Configuração: `BARCODE_GRPC_HOST`, `BARCODE_GRPC_PORT`, `BARCODE_TIMEOUT_MS`.
+  Transporte plaintext apenas em rede confiável. Ausência do Go não impede
+  iniciar a API nem operar listas/itens; a consulta é acessória.
+- Cancelamento do chamador encerra a chamada quando o transporte o observa;
+  não se promete entregar uma resposta HTTP a um cliente já desconectado.
+- `/q/health/ready` verifica a prontidão da API/banco, sem depender da saúde do Go.
 
 ## Erros
 
@@ -185,3 +213,18 @@ Operações originadas na fila offline usam `Idempotency-Key`. A mesma chave, us
 operação retornam a resposta original sem repetir efeitos. Recursos mutáveis expõem uma
 versão; uma escrita baseada em versão antiga resulta em `409 Conflict`. O fechamento da
 Compra é transacional e impede novos registros após o estado `FINALIZADA`.
+
+## Autenticação adicionada na Sprint 2
+
+Atualização: cadastro aberto próprio foi autorizado posteriormente.
+`POST /api/v1/auth/cadastro` e `POST /api/v1/auth/login` não exigem Bearer;
+`GET /api/v1/auth/me` exige. As três rotas só operam no modo local habilitado.
+Contrato completo: [autenticacao-local.md](autenticacao-local.md).
+
+Com `AUTH_ENABLED=true`, as rotas `/api/v1/` exigem access token Bearer JWT RS256.
+Ausência/falha retorna 401 em Problem Details com `WWW-Authenticate: Bearer`;
+recurso de outro dono mantém 404. Domínio, CRUD e formato dos dados não mudam.
+O esquema `bearerAuth` e respostas 401 estão no OpenAPI gerado das anotações.
+O modo privado de demonstração ainda pode usar identidade fixa com auth
+desligada, sem equivaler a autenticação pública.
+Configuração e impacto mobile: [autenticacao.md](autenticacao.md).
