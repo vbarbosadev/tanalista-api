@@ -8,6 +8,7 @@ sincronização dos dados usados pelo aplicativo.
 
 - **Sprint - 0:** [video](https://drive.google.com/file/d/1sXf73865ZDiTYRcJEdk8gAgYPKOgH0KS/view?usp=sharing)
 - **Sprint 1:** [vídeo de demonstração](https://youtu.be/arCPkAo0HdQ).
+- **Sprint 2:** [vídeo de demonstração final](https://youtu.be/Lk-HjsbW0Vs).
 
 ## Disciplinas
 
