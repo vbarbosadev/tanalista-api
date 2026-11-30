@@ -1,5 +1,16 @@
 # Testar a API no Postman
 
+## Sprint 2 — autenticação, barcode e vídeo
+
+Use a [collection Sprint 2](TaNaLista-Sprint2.postman_collection.json) com o
+[environment Sprint 2](TaNaLista-Sprint2.postman_environment.json).
+São 61 requisições em nove capítulos, com cadastro/login, CRUD, barcode,
+isolamento, modos manuais sem Go/persistência e limpeza restrita.
+O [passo a passo e roteiro do vídeo](VIDEO-SPRINT2.md) explica acesso ao
+Codespaces privado, captura de tokens/IDs e o que mostrar sem expor segredos.
+
+## Sprint 1 — material histórico
+
 Importe **`TaNaLista-Sprint1.postman_collection.json`** pelo botão **Import**.
 Este material preserva o contrato e a demonstração da **Sprint 1**.
 Use somente a identidade de desenvolvimento em ambiente privado; não cobre

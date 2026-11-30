@@ -198,3 +198,14 @@ Os novos commits devem passar pela CI antes dos merges.
 Não houve acesso ao Neon, criação de credenciais, implantação pública,
 gravação de vídeo, teste por terceiro ou revisão externa.
 As issues correspondentes permanecem abertas até evidência real.
+
+## Collection de demonstração da Sprint 2
+
+A pedido do responsável, a IA preparou uma collection Postman v2.1 importável
+com environment sem credenciais reais e gerador versionável. O roteiro cobre
+cadastro/login, CRUD autenticado, barcode, isolamento e modos manuais de
+indisponibilidade/persistência/limpeza. A URL de Codespaces foi informada
+pelo responsável; não foi acessado seu banco nem copiado token de usuário.
+Os testes do gerador exercitam sintaxe, reprodução dos JSONs e guardas de
+estado/limpeza, sem HTTP. Não equivalem a executar a collection contra
+Neon ou comprovar o provedor externo; esses resultados dependem do ensaio.

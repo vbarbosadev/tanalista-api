@@ -131,6 +131,11 @@ com limpeza dos próprios dados. [Instruções e modos manuais](postman/README.m
 É uma suíte histórica para a identidade de demonstração privada, não uma
 validação de login, gRPC ou ambiente público da Sprint 2.
 
+Para cadastro/login, CRUD autenticado, barcode e vídeo, use a
+[collection da Sprint 2 e seu roteiro completo](postman/VIDEO-SPRINT2.md).
+Inclui environment sem credenciais reais, captura de tokens/IDs e modos
+separados de API sem Go, persistência e limpeza restrita.
+
 ## Fluxo de branches
 
 ```text
