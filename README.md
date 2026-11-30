@@ -39,6 +39,15 @@ orquestração dos casos de uso. O primeiro serviço Go, `barcode-lookup-service
 fontes externas por código de barras e normaliza metadados usando concorrência, timeout e
 cancelamento. A comunicação interna usa o contrato gRPC v1 da Sprint 2.
 
+```text
+Cliente --REST/Bearer--> API Quarkus --SQL/Flyway--> PostgreSQL
+                             |
+                             +--gRPC/deadline--> Go --HTTPS--> Open Food Facts
+```
+
+O serviço Go é opcional para o CRUD: sua indisponibilidade permite continuar
+criando listas e itens manualmente.
+
 ## Execução local
 
 **Ambiente da disciplina:** [GitHub Codespaces](docs/codespaces.md), com
@@ -116,6 +125,12 @@ Swagger UI: <http://localhost:8081/q/swagger-ui/>. OpenAPI gerado do código:
 <http://localhost:8081/q/openapi> (JSON com `?format=json`). Inclui os dois CRUDs,
 paginação, filtros, UUIDs, respostas de sucesso e erros em Problem Details.
 
+Postman: importe [a collection da Sprint 1](postman/TaNaLista-Sprint1.postman_collection.json).
+Ela captura IDs e verifica CRUDs, erros, filtros, paginação e concorrência,
+com limpeza dos próprios dados. [Instruções e modos manuais](postman/README.md).
+É uma suíte histórica para a identidade de demonstração privada, não uma
+validação de login, gRPC ou ambiente público da Sprint 2.
+
 ## Fluxo de branches
 
 ```text
@@ -166,9 +181,16 @@ Sprint 2 é a entrega final, em **30/11/2026, 23:59**: Go/gRPC, testes,
 Compose reproduzível e API pública segura com banco gerenciado.
 O [plano da sprint](docs/SPRINT-2.md) distingue tarefas planejadas de entregas
 validadas. Compras e compartilhamento permanecem no backlog do produto.
-Consulta Go/gRPC implementada; autenticação pública, deploy e a suíte completa
-do produto ainda têm tarefas pendentes. A consulta não cria itens automaticamente
+Consulta Go/gRPC e cadastro/login próprios com Argon2id e JWT implementados,
+com testes automatizados. A consulta não cria itens automaticamente
 e sua indisponibilidade não impede a inclusão manual.
+
+**Pendências de entrega:** implantação pública com Neon, URLs públicas,
+validação manual autenticada, teste de instalação por terceiro e vídeo final.
+Integração de código em `main` não comprova esses critérios. Veja o
+[registro de integração e pendências](docs/entrega-sprint2.md).
+O PDF [da entrega da Sprint 1](docs/entrega-sprint1.pdf) é um retrato histórico
+de 16/10; o [registro Markdown](docs/entrega-sprint1.md) é a referência atual.
 
 ## Teste de instalação por terceiro
 
@@ -193,5 +215,6 @@ substitui esse teste por outra pessoa.
 O código e a documentação originais de Vinicius Barbosa são disponibilizados
 sob a [licença MIT](LICENSE), conforme autorização do responsável.
 Dependências, arquivos gerados com avisos próprios e materiais de terceiros,
-incluindo os materiais da disciplina em `docs/web2-DIM0547/`, não são
+incluindo os materiais da disciplina em `docs/web2-DIM0547/` e
+`docs/SPRINT-1.md`, não são
 relicenciados por esta declaração: seus avisos e termos originais prevalecem.

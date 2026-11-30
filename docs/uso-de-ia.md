@@ -186,3 +186,15 @@ Chaves reais não foram geradas, lidas ou versionadas, e Neon não foi acessado.
 Testes usam senhas fictícias, RSA efêmero e PostgreSQL descartável no CI.
 Recuperação de senha, e-mail verificado e revogação imediata ficam fora do
 recorte; a hospedagem pública exigida pela rubrica não foi declarada entregue.
+
+## Integração autorizada em 30/11/2026
+
+O responsável solicitou finalizar e enviar o código para `main` por PRs.
+A IA conferiu alterações locais, branches remotas, issues e checks existentes,
+integrou o PR #85 e preparou a incorporação das collections/arquivos históricos
+da Sprint 1, com atualização do README e registro de pendências da Sprint 2.
+As evidências históricas de Postman não foram apresentadas como nova execução.
+Os novos commits devem passar pela CI antes dos merges.
+Não houve acesso ao Neon, criação de credenciais, implantação pública,
+gravação de vídeo, teste por terceiro ou revisão externa.
+As issues correspondentes permanecem abertas até evidência real.

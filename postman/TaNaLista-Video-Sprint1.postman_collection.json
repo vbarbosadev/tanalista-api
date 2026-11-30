@@ -1,0 +1,1173 @@
+{
+  "info": {
+    "name": "TáNaLista — Vídeo Sprint 1 — Roteiro de demonstração",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Baseada em docs/video-sprint1.md. Importe somente este JSON. Inicie a API com DEV_IDENTITY_ENABLED=true em ambiente confiável, mantendo o mesmo DEV_USER_ID. baseUrl padrão: http://localhost:8081. Execute as requisições da pasta 01 na ordem (manualmente ou pelo Runner, uma iteração). Os IDs são capturados automaticamente. O nome recebe um sufixo exclusivo por ensaio; o filtro mantém video sprint 1 e inclui esse sufixo para isolar o total. PARE após a pasta 01, reinicie somente a API sem apagar/parar o PostgreSQL, e execute a pasta 02 para demonstrar persistência real. Depois execute a pasta 03 para os erros. A pasta 04 é limpeza OPCIONAL: somente selecione-a após a demonstração. Não execute a collection inteira no Runner, pois isso não permite a pausa do reinício e limparia os dados. Em execução manual, use a mesma aba/collection e preserve os valores atuais das variáveis; no Runner, habilite Keep variable values para reutilizar os UUIDs entre pastas. Não sobrescreva IDs com dados alheios. Não requer environment nem autenticação real. Swagger, Compose, arquitetura, Actions e publicação do vídeo são evidências fora desta collection."
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "type": "string"
+    },
+    {
+      "key": "ensaio",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "listaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reservaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "leiteId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "listaPage0Id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemPage0Id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "missingId",
+      "value": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — 0:30–2:00 — Dois CRUDs, paginação e filtros",
+      "description": "Execute na ordem. Ao terminar, mantenha Mercado e Café e reinicie somente a API antes da pasta 02.",
+      "item": [
+        {
+          "name": "01 — Criar lista do ensaio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas",
+            "description": "Status esperado: 201. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Vídeo Sprint 1 — {{ensaio}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('listaId') || pm.collectionVariables.get('reservaId')) {",
+                  "  pm.execution.skipRequest(); throw new Error('Ensaio anterior pendente. Faça a limpeza opcional antes de criar outro.');",
+                  "}",
+                  "pm.collectionVariables.set('ensaio', pm.variables.replaceIn('{{$guid}}'));",
+                  "['itemId', 'leiteId', 'listaPage0Id', 'itemPage0Id'].forEach(k => pm.collectionVariables.set(k, ''));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "",
+                  "",
+                  "pm.test('UUID e Location', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.match(new RegExp('/' + p.id + '$'));",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('listaId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 — Consultar lista criada",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}",
+            "description": "Status esperado: 200. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "",
+                  "",
+                  "pm.test('UUID capturado', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('listaId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 — Criar lista Reserva",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas",
+            "description": "Status esperado: 201. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Vídeo Sprint 1 — {{ensaio}} — Reserva\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "",
+                  "",
+                  "pm.test('UUID e Location', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.match(new RegExp('/' + p.id + '$'));",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('reservaId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 — Listas: filtro e primeira página",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas?nome=video%20sprint%201%20%E2%80%94%20{{ensaio}}&page=0&size=1",
+            "description": "Status esperado: 200. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "",
+                  "",
+                  "pm.test('Paginação, total e tamanho', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.total).to.eql(2); pm.expect(p.page).to.eql(0);",
+                  "  pm.expect(p.size).to.eql(1); pm.expect(p.items).to.have.lengthOf(1);",
+                  "  pm.collectionVariables.set('listaPage0Id', p.items[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 — Listas: próxima página",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas?nome=video%20sprint%201%20%E2%80%94%20{{ensaio}}&page=1&size=1",
+            "description": "Status esperado: 200. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "",
+                  "",
+                  "pm.test('Paginação, total e tamanho', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.total).to.eql(2); pm.expect(p.page).to.eql(1);",
+                  "  pm.expect(p.size).to.eql(1); pm.expect(p.items).to.have.lengthOf(1);",
+                  "  pm.expect(p.items[0].id).not.to.eql(pm.collectionVariables.get('listaPage0Id'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 — Renomear primeira lista para Mercado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}",
+            "description": "Status esperado: 200. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Vídeo Sprint 1 — {{ensaio}} — Mercado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "",
+                  "",
+                  "pm.test('Mesma lista Mercado', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.id).to.eql(pm.collectionVariables.get('listaId'));",
+                  "  pm.expect(p.nome).to.eql('Vídeo Sprint 1 — ' + pm.collectionVariables.get('ensaio') + ' — Mercado');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 — Criar Café completo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}/itens",
+            "description": "Status esperado: 201. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Café\",\n  \"quantidade\": 2,\n  \"unidade\": \"UNIDADE\",\n  \"categoria\": \"ALIMENTOS\",\n  \"precoEstimado\": 6.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "",
+                  "",
+                  "pm.test('UUID e Location', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.match(new RegExp('/' + p.id + '$'));",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('itemId', pm.response.json().id);pm.test('Café com campos preservados', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.id).to.eql(pm.collectionVariables.get('itemId'));",
+                  "  pm.expect(p.listaId).to.eql(pm.collectionVariables.get('listaId'));",
+                  "  pm.expect(p.nome).to.eql('Café');",
+                  "  pm.expect(p.quantidade).to.eql(2);",
+                  "  pm.expect(p.unidade).to.eql('UNIDADE');",
+                  "  pm.expect(p.categoria).to.eql('ALIMENTOS');",
+                  "  pm.expect(p.precoEstimado).to.eql(6.5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 — Criar Leite 200g",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}/itens",
+            "description": "Status esperado: 201. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Leite 200g\",\n  \"categoria\": \"ALIMENTOS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "",
+                  "",
+                  "pm.test('UUID e Location', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.match(new RegExp('/' + p.id + '$'));",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('leiteId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 — Itens: primeira página",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}/itens?page=0&size=1",
+            "description": "Status esperado: 200. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "",
+                  "",
+                  "pm.test('Paginação, total e tamanho', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.total).to.eql(2); pm.expect(p.page).to.eql(0);",
+                  "  pm.expect(p.size).to.eql(1); pm.expect(p.items).to.have.lengthOf(1);",
+                  "  pm.collectionVariables.set('itemPage0Id', p.items[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 — Itens: próxima página",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}/itens?page=1&size=1",
+            "description": "Status esperado: 200. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "",
+                  "",
+                  "pm.test('Paginação, total e tamanho', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.total).to.eql(2); pm.expect(p.page).to.eql(1);",
+                  "  pm.expect(p.size).to.eql(1); pm.expect(p.items).to.have.lengthOf(1);",
+                  "  pm.expect(p.items[0].id).not.to.eql(pm.collectionVariables.get('itemPage0Id'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 — Filtrar Leite e ALIMENTOS",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}/itens?nome=leite&categoria=ALIMENTOS",
+            "description": "Status esperado: 200. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "",
+                  "",
+                  "pm.test('Somente Leite', () => { const p = pm.response.json(); pm.expect(p.total).to.eql(1); pm.expect(p.items).to.have.lengthOf(1); pm.expect(p.items[0].id).to.eql(pm.collectionVariables.get('leiteId')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 — Consultar Café individual",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}/itens/{{itemId}}",
+            "description": "Status esperado: 200. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "",
+                  "",
+                  "pm.test('Café com campos preservados', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.id).to.eql(pm.collectionVariables.get('itemId'));",
+                  "  pm.expect(p.listaId).to.eql(pm.collectionVariables.get('listaId'));",
+                  "  pm.expect(p.nome).to.eql('Café');",
+                  "  pm.expect(p.quantidade).to.eql(2);",
+                  "  pm.expect(p.unidade).to.eql('UNIDADE');",
+                  "  pm.expect(p.categoria).to.eql('ALIMENTOS');",
+                  "  pm.expect(p.precoEstimado).to.eql(6.5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 — PATCH Café: quantidade 3",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}/itens/{{itemId}}",
+            "description": "Status esperado: 200. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantidade\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "",
+                  "",
+                  "pm.test('Café com campos preservados', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.id).to.eql(pm.collectionVariables.get('itemId'));",
+                  "  pm.expect(p.listaId).to.eql(pm.collectionVariables.get('listaId'));",
+                  "  pm.expect(p.nome).to.eql('Café');",
+                  "  pm.expect(p.quantidade).to.eql(3);",
+                  "  pm.expect(p.unidade).to.eql('UNIDADE');",
+                  "  pm.expect(p.categoria).to.eql('ALIMENTOS');",
+                  "  pm.expect(p.precoEstimado).to.eql(6.5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 — Excluir Leite",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}/itens/{{leiteId}}",
+            "description": "Status esperado: 204. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get('leiteId');",
+                  "if (!id || !pm.collectionVariables.get('ensaio')) {",
+                  "  pm.execution.skipRequest(); throw new Error('Execute primeiro a criação correspondente nesta collection.');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "pm.test('204 sem corpo', () => pm.expect(pm.response.text()).to.eql(''));",
+                  "",
+                  "",
+                  "if (pm.response.code === 204) pm.collectionVariables.set('leiteId', '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 — Excluir lista Reserva",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{reservaId}}",
+            "description": "Status esperado: 204. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get('reservaId');",
+                  "if (!id || !pm.collectionVariables.get('ensaio')) {",
+                  "  pm.execution.skipRequest(); throw new Error('Execute primeiro a criação correspondente nesta collection.');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "pm.test('204 sem corpo', () => pm.expect(pm.response.text()).to.eql(''));",
+                  "",
+                  "",
+                  "if (pm.response.code === 204) pm.collectionVariables.set('reservaId', '');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 — 2:00–3:00 — Persistência APÓS reiniciar a API",
+      "description": "PAUSA MANUAL: execute docker compose restart api ou Ctrl+C seguido de mise run dev. Não pare o PostgreSQL. Só então execute estes GETs; eles não reiniciam a API.",
+      "item": [
+        {
+          "name": "16 — Mesma lista Mercado após reinício",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}",
+            "description": "Status esperado: 200. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "",
+                  "",
+                  "pm.test('Mesma lista Mercado', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.id).to.eql(pm.collectionVariables.get('listaId'));",
+                  "  pm.expect(p.nome).to.eql('Vídeo Sprint 1 — ' + pm.collectionVariables.get('ensaio') + ' — Mercado');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 — Mesmo Café após reinício",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}/itens/{{itemId}}",
+            "description": "Status esperado: 200. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "",
+                  "",
+                  "pm.test('Café com campos preservados', () => {",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.id).to.eql(pm.collectionVariables.get('itemId'));",
+                  "  pm.expect(p.listaId).to.eql(pm.collectionVariables.get('listaId'));",
+                  "  pm.expect(p.nome).to.eql('Café');",
+                  "  pm.expect(p.quantidade).to.eql(3);",
+                  "  pm.expect(p.unidade).to.eql('UNIDADE');",
+                  "  pm.expect(p.categoria).to.eql('ALIMENTOS');",
+                  "  pm.expect(p.precoEstimado).to.eql(6.5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 — 4:00–4:35 — Validação e Problem Details",
+      "item": [
+        {
+          "name": "18 — Nome de lista vazio → 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas",
+            "description": "Status esperado: 422. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                  "",
+                  "pm.test('Problem Details — RFC 9457', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/problem\\+json/);",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.status).to.eql(422);",
+                  "  ['type', 'title', 'detail', 'instance'].forEach(k => pm.expect(p[k], k).to.be.a('string'));",
+                  "  pm.expect(p.instance).to.eql(pm.variables.replaceIn(pm.request.url.toString()).replace(/^https?:\\/\\/[^/]+/, '').split('?')[0]);",
+                  "  pm.expect(p.detail).not.to.match(/SQL|Exception|password|stacktrace/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 — Item equivalente a Café → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}/itens",
+            "description": "Status esperado: 409. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"  CAFE  \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "",
+                  "pm.test('Problem Details — RFC 9457', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/problem\\+json/);",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.status).to.eql(409);",
+                  "  ['type', 'title', 'detail', 'instance'].forEach(k => pm.expect(p[k], k).to.be.a('string'));",
+                  "  pm.expect(p.instance).to.eql(pm.variables.replaceIn(pm.request.url.toString()).replace(/^https?:\\/\\/[^/]+/, '').split('?')[0]);",
+                  "  pm.expect(p.detail).not.to.match(/SQL|Exception|password|stacktrace/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 — UUID inválido → 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/problem+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/invalido",
+            "description": "Status esperado: 400. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "",
+                  "pm.test('Problem Details — RFC 9457', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/problem\\+json/);",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.status).to.eql(400);",
+                  "  ['type', 'title', 'detail', 'instance'].forEach(k => pm.expect(p[k], k).to.be.a('string'));",
+                  "  pm.expect(p.instance).to.eql(pm.variables.replaceIn(pm.request.url.toString()).replace(/^https?:\\/\\/[^/]+/, '').split('?')[0]);",
+                  "  pm.expect(p.detail).not.to.match(/SQL|Exception|password|stacktrace/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 — UUID inexistente → 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/problem+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{missingId}}",
+            "description": "Status esperado: 404. O UUID padrão só retorna 404 se não existir para o dono atual. Se existir, ajuste missingId para outro UUID válido e ausente."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sem preparação adicional."
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "",
+                  "pm.test('Problem Details — RFC 9457', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/problem\\+json/);",
+                  "  const p = pm.response.json();",
+                  "  pm.expect(p.status).to.eql(404);",
+                  "  ['type', 'title', 'detail', 'instance'].forEach(k => pm.expect(p[k], k).to.be.a('string'));",
+                  "  pm.expect(p.instance).to.eql(pm.variables.replaceIn(pm.request.url.toString()).replace(/^https?:\\/\\/[^/]+/, '').split('?')[0]);",
+                  "  pm.expect(p.detail).not.to.match(/SQL|Exception|password|stacktrace/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 — Limpeza OPCIONAL — somente após a demonstração",
+      "description": "Execute com o mesmo DEV_USER_ID. Não altere os UUIDs capturados. Excluir a lista Mercado também remove o Café. Inclui Reserva para recuperar ensaio interrompido. Em caso de 404, confirme o dono original antes de apagar valores das variáveis.",
+      "item": [
+        {
+          "name": "22 — Limpar Reserva se o ensaio foi interrompido",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{reservaId}}",
+            "description": "Status esperado: 204. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('reservaId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "pm.test('204 sem corpo', () => pm.expect(pm.response.text()).to.eql(''));",
+                  "",
+                  "",
+                  "if (pm.response.code === 204) pm.collectionVariables.set('reservaId', '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23 — Excluir Mercado e seus itens",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/listas/{{listaId}}",
+            "description": "Status esperado: 204. "
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get('listaId');",
+                  "if (!id || !pm.collectionVariables.get('ensaio')) {",
+                  "  pm.execution.skipRequest(); throw new Error('Execute primeiro a criação correspondente nesta collection.');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+                  "pm.test('204 sem corpo', () => pm.expect(pm.response.text()).to.eql(''));",
+                  "",
+                  "",
+                  "if (pm.response.code === 204) ['listaId', 'itemId', 'leiteId'].forEach(k => pm.collectionVariables.set(k, ''));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
